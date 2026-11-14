@@ -1,3 +1,4 @@
+import { notifyIndexNow } from "../indexNow";
 import { acceptDecisions, parseDecisions, prepareBatch } from "./decide";
 import { commonsPortrait } from "./images";
 import { buildPrompt, completeNewsPrompt } from "./model";
@@ -85,6 +86,9 @@ export async function ingestPresidentialNews() {
       duplicates: judged.duplicated.length + batch.exactDupes.length,
     };
     await finishNewsRun("ok", JSON.stringify(result));
+    if (accepted.length > 0) {
+      await notifyIndexNow(["/news", ...accepted.map(({ news }) => `/news/${news.item.id}`)]);
+    }
     return result;
   } catch (error) {
     await finishNewsRun("error", error instanceof Error ? error.message : "NEWS_INGEST_FAILED");
