@@ -23,6 +23,7 @@ export const CHROME = {
     light: "Light",
     dark: "Dark",
     auto: "Auto",
+    support: "Support",
     footer: "An independent guide to the U.S. presidential election. Polls will appear only with a traceable source, field dates, and sample details. No candidate endorsements or election forecasts.",
   },
   es: {
@@ -34,6 +35,7 @@ export const CHROME = {
     light: "Claro",
     dark: "Oscuro",
     auto: "Automático",
+    support: "Soporte",
     footer: "Una guía independiente de la elección presidencial de EE. UU. Las encuestas aparecerán solo con fuente verificable, fechas de campo y datos de la muestra. Sin respaldos a candidatos ni pronósticos electorales.",
   },
   ru: {
@@ -45,6 +47,7 @@ export const CHROME = {
     light: "Светлая",
     dark: "Тёмная",
     auto: "Авто",
+    support: "Поддержка",
     footer: "Независимый справочник по президентским выборам в США. Опросы появляются только с проверяемым источником, датами поля и данными выборки. Без поддержки кандидатов и без прогнозов итогов.",
   },
 } as const;

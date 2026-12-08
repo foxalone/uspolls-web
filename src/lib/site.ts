@@ -1,5 +1,6 @@
 export const SITE_NAME = "VotePulse";
 export const SITE_URL = "https://votepulse.site";
+export const SUPPORT_EMAIL = "support@votepulse.site";
 
 export const SITE_TAGLINE = {
   en: "America's Political Pulse",

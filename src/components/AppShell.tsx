@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Header } from "./Header";
 import { ThemeProvider } from "./ThemeProvider";
 import { CHROME, LanguageProvider, useLanguage } from "../lib/language";
-import { SITE_NAME } from "../lib/site";
+import { SITE_NAME, SUPPORT_EMAIL } from "../lib/site";
 
 type AppShellProps = {
   children: ReactNode;
@@ -25,6 +25,7 @@ function ShellContent({ children }: AppShellProps) {
       <footer className="site-footer campaign-footer">
         <strong>{SITE_NAME} · 2028</strong>
         <p>{CHROME[language].footer}</p>
+        <p>{CHROME[language].support}: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
       </footer>
     </div>
   );
