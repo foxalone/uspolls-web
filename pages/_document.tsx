@@ -5,6 +5,7 @@ export default function Document() {
     <Html dir="ltr" lang="en">
       <Head>
         <meta name="naver-site-verification" content="979154732516c0c0bda16bcee9cd75a4b0ecd2a7" />
+        <meta name="seznam-wmt" content="eHiZvFIq27Lri591IzqAURfIztsFJCxA" />
         <meta name="google-site-verification" content="eWfwE74L1pdctTBNQKdVTqeqZDiKzcK9uzSEhsuQvok" />
         <meta name="msvalidate.01" content="6C4039ADE8CC2BF28AD52F475540E351" />
         <meta name="theme-color" content="#041024" />
