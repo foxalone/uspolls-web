@@ -4,6 +4,8 @@ import { loadAttention } from "./attention";
 import { currentNyDate } from "./dates";
 import { loadPolymarket } from "./market";
 import { HOME_NEWS_LIMIT, orderHomeNews } from "./newsOrder";
+import { listLivePresidentialPolls } from "../polls/presidentialLive";
+import { PRESIDENTIAL_POLLS } from "../../data/presidential2028";
 import { shapePresidentialPolls } from "./polls";
 import { EMPTY_MARKET, type PresidentialHome } from "./types";
 
@@ -13,13 +15,14 @@ const SOURCE_TIMEOUT_MS = 15_000;
 
 export async function loadPresidentialHome(): Promise<{ home: PresidentialHome; revalidate: number }> {
   const generatedOn = currentNyDate();
-  const polls = shapePresidentialPolls();
-  const [news, market, attention] = await Promise.all([
+  const [livePolls, news, market, attention] = await Promise.all([
+    settle(listLivePresidentialPolls(), PRESIDENTIAL_POLLS),
     settle(loadHomeNews(), [] as PublicNewsCard[]),
     settle(loadPolymarket(generatedOn), { ...EMPTY_MARKET }),
     settle(loadAttention(shiftKey(generatedOn, -1), 14), [] as PresidentialHome["attention"]),
   ]);
-  const degraded = news.failed || market.failed || attention.failed;
+  const polls = shapePresidentialPolls(livePolls.value);
+  const degraded = livePolls.failed || news.failed || market.failed || attention.failed;
   return {
     home: {
       ...polls,

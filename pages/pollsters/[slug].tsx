@@ -4,6 +4,7 @@ import { Seo } from "../../src/components/Seo";
 import { PRESIDENTIAL_POLLS, type PresidentialPoll } from "../../src/data/presidential2028";
 import { formatNyDate } from "../../src/lib/home/dates";
 import { pollsForPollster, pollsterSlug } from "../../src/lib/home/polls";
+import { listLivePresidentialPolls } from "../../src/lib/polls/presidentialLive";
 import { languageLocale, useLanguage } from "../../src/lib/language";
 
 const copy = {
@@ -59,14 +60,15 @@ export const getStaticPaths: GetStaticPaths = async () => {
   const slugs = [...new Set(PRESIDENTIAL_POLLS.map((poll) => pollsterSlug(poll.pollster)))];
   return {
     paths: slugs.filter((slug) => /^[a-z0-9-]{1,80}$/.test(slug)).map((slug) => ({ params: { slug } })),
-    fallback: false,
+    fallback: "blocking",
   };
 };
 
 export const getStaticProps: GetStaticProps<{ name: string; polls: PresidentialPoll[] }> = async ({ params }) => {
   const slug = typeof params?.slug === "string" ? params.slug : "";
-  const polls = pollsForPollster(slug);
+  const live = await listLivePresidentialPolls();
+  const polls = pollsForPollster(slug, live);
   const name = polls[0]?.pollster;
   if (!name) return { notFound: true };
-  return { props: { name, polls } };
+  return { props: { name, polls }, revalidate: 600 };
 };

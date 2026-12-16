@@ -71,14 +71,14 @@ export function shapePresidentialPolls(polls: PresidentialPoll[] = PRESIDENTIAL_
   };
 }
 
-export function pollsForPollster(slug: string) {
-  return PRESIDENTIAL_POLLS
+export function pollsForPollster(slug: string, polls: PresidentialPoll[] = PRESIDENTIAL_POLLS) {
+  return polls
     .filter((poll) => pollsterSlug(poll.pollster) === slug)
     .sort((a, b) => b.endDate.localeCompare(a.endDate));
 }
 
-export function pollById(id: string) {
-  return PRESIDENTIAL_POLLS.find((poll) => poll.id === id) ?? null;
+export function pollById(id: string, polls: PresidentialPoll[] = PRESIDENTIAL_POLLS) {
+  return polls.find((poll) => poll.id === id) ?? null;
 }
 
 export function boundedPollCount(count: number) {

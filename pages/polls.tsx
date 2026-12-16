@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Historical2024Board } from "../src/components/Historical2024Board";
-import { PRESIDENTIAL_POLLS } from "../src/data/presidential2028";
+import { usePresidentialPolls } from "../src/lib/polls/usePresidentialPolls";
 import { Seo } from "../src/components/Seo";
 import { languageLocale, useLanguage } from "../src/lib/language";
 
@@ -47,7 +47,7 @@ const copy = {
     methodTitle: "Averages come after comparable polls",
     methodText: "Primary and general-election questions are kept separate. We will not average different candidates, states or voter populations into a single headline number. Until a transparent method and enough comparable polls are in place, the site shows source-level results only.",
     sourceTitle: "Follow the source trail",
-    sourceText: "The Federal Election Commission lists candidate filings. VoteHub publishes an open polling API, but its documented categories do not yet establish a verified 2028 presidential feed for this site.",
+    sourceText: "National primaries combine VoteHub and the Democratic and Republican polling tables on Wikipedia. Hypothetical matchups are listed separately. Each card links to the source.",
     fec: "FEC candidate filings ↗",
     votehub: "VoteHub API documentation ↗",
     viewCalendar: "See the election timeline →",
@@ -95,7 +95,7 @@ const copy = {
     methodTitle: "Los promedios llegarán con encuestas comparables",
     methodText: "Separamos las primarias de la elección general. No mezclaremos candidatos, estados ni poblaciones distintas en una sola cifra. Hasta definir un método transparente y reunir suficientes encuestas comparables, mostraremos resultados con su fuente.",
     sourceTitle: "Seguir las fuentes",
-    sourceText: "La Comisión Federal Electoral publica las candidaturas registradas. VoteHub ofrece una API abierta, pero sus categorías documentadas aún no establecen una fuente presidencial verificada de 2028 para este sitio.",
+    sourceText: "Las primarias nacionales combinan VoteHub y las tablas de ambos partidos en Wikipedia. Los enfrentamientos hipotéticos aparecen por separado. Cada ficha enlaza con la fuente.",
     fec: "Candidaturas ante la FEC ↗",
     votehub: "Documentación de la API de VoteHub ↗",
     viewCalendar: "Ver el calendario electoral →",
@@ -143,7 +143,7 @@ const copy = {
     methodTitle: "Средние появятся после сопоставимых опросов",
     methodText: "Праймериз и всеобщие выборы не смешиваются. Разных кандидатов, штаты и группы опрошенных мы не сведём в одну заголовочную цифру. Пока нет прозрачного метода и достаточного числа сопоставимых опросов, сайт показывает только результаты с источником.",
     sourceTitle: "По следу источников",
-    sourceText: "Федеральная избирательная комиссия публикует зарегистрированные кандидатуры. У VoteHub есть открытый API опросов, но его описанные категории ещё не дают проверенную президентскую ленту 2028 года для этого сайта.",
+    sourceText: "Национальные праймериз собраны из VoteHub и таблиц обеих партий в Википедии. Гипотетические пары показаны отдельно. В каждой карточке есть ссылка на источник.",
     fec: "Кандидатуры в FEC ↗",
     votehub: "Документация API VoteHub ↗",
     viewCalendar: "Смотреть календарь выборов →",
@@ -163,6 +163,7 @@ type PollTab = "2012" | "2016" | "2020" | "2024" | "2028";
 export default function PollsPage() {
   const { language } = useLanguage();
   const t = copy[language];
+  const { livePolls, loading } = usePresidentialPolls();
   const [tab, setTab] = useState<PollTab>("2028");
   useEffect(() => {
     document.getElementById(`poll-tab-${tab}`)?.scrollIntoView({ inline: "nearest", block: "nearest" });
@@ -183,12 +184,12 @@ export default function PollsPage() {
             <button type="button" role="tab" id="poll-tab-2024" aria-selected={tab === "2024"} aria-controls="poll-panel-2024" className={tab === "2024" ? "is-active" : undefined} onClick={() => setTab("2024")}>{t.tab2024}</button>
             <button type="button" role="tab" id="poll-tab-2028" aria-selected={tab === "2028"} aria-controls="poll-panel-2028" className={tab === "2028" ? "is-active" : undefined} onClick={() => setTab("2028")}>{t.tab2028}</button>
           </div>
-          {tab === "2028" ? <span className="poll-count"><b>{PRESIDENTIAL_POLLS.length}</b> {t.count}</span> : null}
+          {tab === "2028" ? <span className="poll-count"><b>{livePolls.length}</b> {t.count}</span> : null}
         </section>
 
         {tab === "2028" ? (
           <div role="tabpanel" id="poll-panel-2028" aria-labelledby="poll-tab-2028" className="campaign-stack">
-            {PRESIDENTIAL_POLLS.length === 0 ? (
+            {loading && !livePolls.length ? <p role="status">…</p> : livePolls.length === 0 ? (
               <section className="poll-empty campaign-panel" aria-live="polite">
                 <div className="poll-empty__icon" aria-hidden="true">◎</div>
                 <h2>{t.emptyTitle}</h2>
@@ -196,7 +197,7 @@ export default function PollsPage() {
               </section>
             ) : (
               <section className="poll-list" aria-label={t.title}>
-                {PRESIDENTIAL_POLLS.map((poll) => (
+                {livePolls.map((poll) => (
                   <article className="campaign-panel poll-entry" key={poll.id}>
                     <div className="poll-entry__head"><div><p className="campaign-section-label">{poll.scope[language]}</p><h2>{poll.question[language]}</h2></div><span>{poll.endDate}</span></div>
                     <p>{poll.pollster} · {poll.startDate}–{poll.endDate} · {poll.sampleSize.toLocaleString(languageLocale(language))} {t.sample} · {POPULATION[language][poll.population]}</p>

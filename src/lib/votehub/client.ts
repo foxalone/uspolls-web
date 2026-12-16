@@ -42,10 +42,13 @@ async function votehubFetch<T>(path: string, params?: Record<string, string>): P
     }
   }
 
+  const livePrimary = params?.poll_type === "presidential-primary";
+  const retries = livePrimary ? 0 : HTTP_MAX_RETRIES;
+  const timeout = livePrimary ? 9000 : HTTP_TIMEOUT_MS;
   let lastError: unknown;
-  for (let attempt = 0; attempt <= HTTP_MAX_RETRIES; attempt += 1) {
+  for (let attempt = 0; attempt <= retries; attempt += 1) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), HTTP_TIMEOUT_MS);
+    const timer = setTimeout(() => controller.abort(), timeout);
     try {
       const response = await fetch(url, {
         method: "GET",
@@ -56,7 +59,7 @@ async function votehubFetch<T>(path: string, params?: Record<string, string>): P
         },
       });
 
-      if (isRetryableStatus(response.status) && attempt < HTTP_MAX_RETRIES) {
+      if (isRetryableStatus(response.status) && attempt < retries) {
         votehubLog("warn", "votehub_retry", {
           path,
           status: response.status,
@@ -82,7 +85,7 @@ async function votehubFetch<T>(path: string, params?: Record<string, string>): P
           ? error.retryable
           : error instanceof Error && (error.name === "AbortError" || error.name === "TimeoutError");
       const network = error instanceof TypeError;
-      if ((retryable || network) && attempt < HTTP_MAX_RETRIES) {
+      if ((retryable || network) && attempt < retries) {
         votehubLog("warn", "votehub_retry", {
           path,
           attempt,
@@ -92,7 +95,7 @@ async function votehubFetch<T>(path: string, params?: Record<string, string>): P
         continue;
       }
       if (error instanceof Error && error.name === "AbortError") {
-        throw new VoteHubHttpError(`VoteHub ${path} timed out after ${HTTP_TIMEOUT_MS}ms`, 408, true);
+        throw new VoteHubHttpError(`VoteHub ${path} timed out after ${timeout}ms`, 408, true);
       }
       throw error;
     } finally {
@@ -104,10 +107,15 @@ async function votehubFetch<T>(path: string, params?: Record<string, string>): P
 }
 
 function asPollArray(value: unknown, context: string): VoteHubPoll[] {
-  if (!Array.isArray(value)) {
+  const rows = Array.isArray(value)
+    ? value
+    : value && typeof value === "object" && Array.isArray((value as { polls?: unknown }).polls)
+      ? (value as { polls: unknown[] }).polls
+      : null;
+  if (!rows) {
     throw new VoteHubHttpError(`VoteHub ${context} returned a non-array payload`);
   }
-  return value.filter((item): item is VoteHubPoll => Boolean(item) && typeof item === "object");
+  return rows.filter((item): item is VoteHubPoll => Boolean(item) && typeof item === "object");
 }
 
 export async function fetchVoteHubPollTypes(): Promise<string[]> {

@@ -1,6 +1,7 @@
 import type { GetStaticPaths, GetStaticProps } from "next";
 import { Seo } from "../../src/components/Seo";
 import { PRESIDENTIAL_POLLS, type PresidentialPoll } from "../../src/data/presidential2028";
+import { listLivePresidentialPolls } from "../../src/lib/polls/presidentialLive";
 import { formatNyDate } from "../../src/lib/home/dates";
 import { languageLocale, useLanguage } from "../../src/lib/language";
 
@@ -61,12 +62,13 @@ export const getStaticPaths: GetStaticPaths = async () => ({
   paths: PRESIDENTIAL_POLLS
     .filter((poll) => /^[a-z0-9-]{1,80}$/.test(poll.id))
     .map((poll) => ({ params: { id: poll.id } })),
-  fallback: false,
+  fallback: "blocking",
 });
 
 export const getStaticProps: GetStaticProps<{ poll: PresidentialPoll }> = async ({ params }) => {
   const id = typeof params?.id === "string" ? params.id : "";
-  const poll = PRESIDENTIAL_POLLS.find((item) => item.id === id);
+  const live = await listLivePresidentialPolls();
+  const poll = live.find((item) => item.id === id) ?? PRESIDENTIAL_POLLS.find((item) => item.id === id);
   if (!poll) return { notFound: true };
-  return { props: { poll } };
+  return { props: { poll }, revalidate: 600 };
 };

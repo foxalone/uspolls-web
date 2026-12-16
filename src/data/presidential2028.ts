@@ -10,6 +10,8 @@ export const PRESIDENTIAL_SITE = {
 
 export type TranslatedText = { en: string; es: string; ru: string };
 
+export type PresidentialPollKind = "matchup" | "primary";
+
 export type PresidentialPoll = {
   id: string;
   pollster: string;
@@ -21,6 +23,8 @@ export type PresidentialPoll = {
   scope: TranslatedText;
   question: TranslatedText;
   results: { candidate: string; percent: number }[];
+  kind?: PresidentialPollKind;
+  source?: "manual" | "votehub" | "wikipedia";
 };
 
 const NATIONAL_MATCHUP: TranslatedText = {
