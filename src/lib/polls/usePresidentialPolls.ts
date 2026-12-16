@@ -1,3 +1,4 @@
+import { nextPollRun } from "./pollSchedule";
 import { useEffect, useState } from "react";
 import { PRESIDENTIAL_POLLS, type PresidentialPoll } from "../../data/presidential2028";
 
@@ -6,11 +7,16 @@ export function usePresidentialPolls() {
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
-    const interval = 10 * 60_000;
+    let timer: number;
     let next = 0;
     async function update() {
       if (document.hidden || Date.now() < next) return;
-      next = Date.now() + interval;
+      // During the daily write, wait for the completed snapshot.
+      const now = Date.now();
+      const ready = nextPollRun(now - 60_000) + 60_000;
+      next = ready;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(update, ready - now);
       try {
         const response = await fetch("/api/presidential-polls", { signal: controller.signal });
         if (!response.ok) return;
@@ -23,11 +29,10 @@ export function usePresidentialPolls() {
       }
     }
     void update();
-    const timer = window.setInterval(update, interval);
     document.addEventListener("visibilitychange", update);
     return () => {
       controller.abort();
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", update);
     };
   }, []);

@@ -1,3 +1,5 @@
+import { readSnapshot } from "./pollSnapshot";
+import { snapshotExpiry } from "./pollSchedule";
 import { PRESIDENTIAL_POLLS, type PresidentialPoll } from "../../data/presidential2028";
 import { fetchVoteHubPolls } from "../votehub/client";
 import { asTrimmedString } from "../votehub/normalize";
@@ -6,7 +8,7 @@ import { primaryLabels } from "./primaryLabels";
 import { fetchWikipediaMatchups, fetchWikiPrimaries } from "./wikipediaMatchups";
 
 const LIVE_FROM_DATE = "2026-01-01";
-const CACHE_MS = 10 * 60 * 1000;
+
 const MAX_PER_KIND = 200;
 
 type CacheEntry = { expires: number; polls: PresidentialPoll[] };
@@ -15,7 +17,7 @@ let cache: CacheEntry | null = null;
 
 export function clearPresidentialLiveCache() {
   cache = null;
-  previous.clear();
+
 }
 
 function asFiniteNumber(value: unknown): number | null {
@@ -100,7 +102,7 @@ function primaryHouse(name: string) {
   return clean;
 }
 
-function fingerprint(poll: PresidentialPoll) {
+export function fingerprint(poll: PresidentialPoll) {
   if (poll.kind === "primary") {
     return [poll.kind, poll.question.en, poll.endDate, primaryHouse(poll.pollster)].join("|");
   }
@@ -155,31 +157,38 @@ const feeds = {
   republican: () => fetchWikiPrimaries("Republican"),
   matchups: fetchWikipediaMatchups,
 };
-const previous = new Map<string, PresidentialPoll[]>();
-let pending: Promise<PresidentialPoll[]> | undefined;
-
-async function refresh() {
-  let degraded = false;
+export async function fetchDailyPolls(previous: PresidentialPoll[]) {
   const groups = await Promise.all(Object.entries(feeds).map(async ([name, load]) => {
     try {
       const rows = await load();
-      if (!rows.length) throw new Error("Empty feed");
-      previous.set(name, rows);
-      return rows;
+      if (rows.length) return rows;
     } catch {
-      console.warn("Poll source unavailable:", name);
-      degraded = true;
-      return previous.get(name) ?? [];
+      // A failed provider must not remove yesterday's results.
     }
+    console.warn("Poll source unavailable:", name);
+    return previous.filter(poll => {
+      if (name === "votehub") return poll.source === "votehub";
+      if (poll.source !== "wikipedia") return false;
+      if (name === "matchups") return poll.kind === "matchup";
+      return poll.kind === "primary" && poll.question.en.toLowerCase().startsWith(name);
+    });
   }));
-  const polls = mergePresidentialPolls(groups.flat());
-  cache = { expires: Date.now() + (degraded ? 60_000 : CACHE_MS), polls };
+  return mergePresidentialPolls(groups.flat());
+}
+
+let pending: Promise<PresidentialPoll[]> | undefined;
+
+async function loadDailySnapshot() {
+  const { getFirestoreDb } = await import("../firebase/admin");
+  const polls = await readSnapshot(getFirestoreDb());
+  if (!polls.length) throw new Error("Daily polls not initialized");
+  cache = { expires: snapshotExpiry(Date.now()), polls };
   return polls;
 }
 
 export async function listLivePresidentialPolls(): Promise<PresidentialPoll[]> {
   if (cache && cache.expires > Date.now()) return cache.polls;
-  pending ??= refresh().finally(() => { pending = undefined; });
+  pending ??= loadDailySnapshot().finally(() => { pending = undefined; });
   return pending;
 }
 

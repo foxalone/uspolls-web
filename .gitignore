@@ -9,3 +9,6 @@ dist
 .env*
 !.env.example
 .firestore-rules-analysis.md
+functions/node_modules
+functions/lib
+functions/.env

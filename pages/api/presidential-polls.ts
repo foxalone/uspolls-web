@@ -1,3 +1,4 @@
+import { snapshotExpiry } from "../../src/lib/polls/pollSchedule";
 import type { NextApiRequest, NextApiResponse } from "next";
 import { listLivePresidentialPolls } from "../../src/lib/polls/presidentialLive";
 
@@ -9,7 +10,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
 
   try {
     const polls = await listLivePresidentialPolls();
-    res.setHeader("Cache-Control", "public, max-age=120, s-maxage=600, stale-while-revalidate=1800");
+    const now = Date.now();
+    const ttl = Math.floor((snapshotExpiry(now) - now) / 1000);
+    res.setHeader("Cache-Control", `public, max-age=${ttl}, s-maxage=${ttl}, must-revalidate`);
     if (req.method === "HEAD") return res.status(200).end();
     return res.status(200).json({
       source: "votehub+wikipedia",
