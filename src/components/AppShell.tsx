@@ -1,3 +1,4 @@
+import { PartyProvider } from "./PartyFilter";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { Header } from "./Header";
@@ -12,7 +13,7 @@ type AppShellProps = {
 export function AppShell({ children }: AppShellProps) {
   return (
     <ThemeProvider>
-      <LanguageProvider><ShellContent>{children}</ShellContent></LanguageProvider>
+      <LanguageProvider><PartyProvider><ShellContent>{children}</ShellContent></PartyProvider></LanguageProvider>
     </ThemeProvider>
   );
 }

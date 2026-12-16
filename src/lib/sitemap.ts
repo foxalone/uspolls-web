@@ -12,6 +12,7 @@ export type SitemapEntry = {
 
 export const PUBLIC_SITEMAP_ENTRIES: SitemapEntry[] = [
   { loc: `${SITE_URL}/`, changefreq: "daily", priority: "1.0" },
+  { loc: `${SITE_URL}/general`, changefreq: "weekly", priority: "0.8" },
   { loc: `${SITE_URL}/polls`, changefreq: "daily", priority: "0.9" },
   { loc: `${SITE_URL}/calendar`, changefreq: "weekly", priority: "0.7" },
   { loc: `${SITE_URL}/news`, changefreq: "hourly", priority: "0.8" },
@@ -19,6 +20,7 @@ export const PUBLIC_SITEMAP_ENTRIES: SitemapEntry[] = [
   { loc: `${SITE_URL}/candidates`, changefreq: "weekly", priority: "0.6" },
   { loc: `${SITE_URL}/electoral-college`, changefreq: "weekly", priority: "0.6" },
   { loc: `${SITE_URL}/sources`, changefreq: "weekly", priority: "0.5" },
+  { loc: `${SITE_URL}/privacy`, changefreq: "weekly", priority: "0.3" },
   { loc: `${SITE_URL}/attention`, changefreq: "daily", priority: "0.5" },
   ...RACE_ENTITIES.map((entity) => ({
     loc: `${SITE_URL}/candidates/${entity.slug}`,

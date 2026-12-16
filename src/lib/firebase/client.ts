@@ -28,7 +28,7 @@ function clientConfig() {
 }
 
 export function getFirebaseClientApp(): FirebaseApp {
-  if (getApps().length) return getApp();
+  if (getApps().some(app => app.name === "[DEFAULT]")) return getApp();
   return initializeApp(clientConfig());
 }
 
@@ -48,4 +48,11 @@ export function googleAuthProvider() {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account", login_hint: "mityabv@gmail.com" });
   return provider;
+}
+
+// Public sign-in must not share the admin session or its account hint.
+export function getProfileAuth(): Auth {
+  const name = "votepulse-profile";
+  const app = getApps().find(item => item.name === name) ?? initializeApp(clientConfig(), name);
+  return getAuth(app);
 }

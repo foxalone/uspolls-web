@@ -125,6 +125,8 @@ function raceTypeFromPollType(pollType: string): RaceType | null {
       return "generic_ballot";
     case "approval":
       return "presidential_approval";
+    case "presidential-primary":
+      return "presidential_primary";
     default:
       return null;
   }
@@ -175,6 +177,21 @@ export function normalizeRace(input: {
     };
   }
 
+  if (raceType === "presidential_primary") {
+    const primaryMatch = subject.match(/^(\d{4})\s+(Democratic|Republican)$/i);
+    if (!primaryMatch) return null;
+    const electionYear = Number(primaryMatch[1]);
+    const party = primaryMatch[2].toLowerCase() === "republican" ? "republican" : "democratic";
+    return {
+      election_year: electionYear,
+      race_type: "presidential_primary",
+      state: null,
+      district: null,
+      qualifier: party,
+      race_key: `${electionYear}-presidential-primary-${party === "republican" ? "r" : "d"}`,
+    };
+  }
+
   const yearMatch = subject.match(YEAR_PREFIX_RE);
   const electionYear = yearMatch ? Number(yearMatch[1]) : null;
   const rest = yearMatch?.[2]?.trim() || (yearMatch ? "" : subject);
@@ -222,5 +239,13 @@ export function isTarget2026Poll(poll: Pick<VoteHubPoll, "poll_type" | "subject"
   const normalized = normalizeRace(poll);
   if (!normalized) return false;
   if (normalized.race_type === "presidential_approval") return true;
+  return normalized.election_year === 2026;
+}
+
+export function isTargetIngestPoll(poll: Pick<VoteHubPoll, "poll_type" | "subject" | "seat_name">): boolean {
+  const normalized = normalizeRace(poll);
+  if (!normalized) return false;
+  if (normalized.race_type === "presidential_approval") return true;
+  if (normalized.race_type === "presidential_primary") return normalized.election_year === 2028;
   return normalized.election_year === 2026;
 }

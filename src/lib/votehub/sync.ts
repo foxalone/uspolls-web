@@ -21,7 +21,7 @@ import { resolveSyncFromDate } from "./dates";
 import { discoverMvpSubjects, voteHubQueryPlan } from "./discover";
 import { votehubLog } from "./log";
 import { mapVoteHubPoll, pollNeedsWrite } from "./mapPoll";
-import { isTarget2026Poll } from "./normalize";
+import { isTargetIngestPoll } from "./normalize";
 import type { RaceIndexDoc, StoredPoll, SyncOptions, SyncResult, VoteHubPoll, VoteHubSyncDoc } from "./types";
 
 function emptyResult(
@@ -112,7 +112,7 @@ async function fetchRelevantPolls(fromDate: string) {
     }
   }
 
-  const relevant = dedupePolls(fetched).filter(isTarget2026Poll);
+  const relevant = dedupePolls(fetched).filter(isTargetIngestPoll);
   return { relevant, fetched: fetched.length, errors };
 }
 

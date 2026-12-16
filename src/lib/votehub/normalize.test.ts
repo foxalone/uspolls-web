@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { isTarget2026Poll, normalizeRace, slugifySubject } from "./normalize";
+import { isTarget2026Poll, isTargetIngestPoll, normalizeRace, slugifySubject } from "./normalize";
 
 describe("normalizeRace", () => {
   it("maps 2026 Georgia senate to 2026-senate-ga", () => {
@@ -56,6 +56,21 @@ describe("normalizeRace", () => {
     });
   });
 
+  it("maps 2028 Democratic and Republican primaries", () => {
+    assert.deepEqual(normalizeRace({ poll_type: "presidential-primary", subject: "2028 Democratic" }), {
+      election_year: 2028,
+      race_type: "presidential_primary",
+      state: null,
+      district: null,
+      qualifier: "democratic",
+      race_key: "2028-presidential-primary-d",
+    });
+    assert.equal(
+      normalizeRace({ poll_type: "presidential-primary", subject: "2028 Republican" })?.race_key,
+      "2028-presidential-primary-r",
+    );
+  });
+
   it("maps Donald Trump approval", () => {
     assert.deepEqual(normalizeRace({ poll_type: "approval", subject: "Donald Trump" }), {
       election_year: null,
@@ -96,6 +111,14 @@ describe("isTarget2026Poll", () => {
     assert.equal(isTarget2026Poll({ poll_type: "governor", subject: "2025 New Jersey" }), false);
     assert.equal(isTarget2026Poll({ poll_type: "favorability", subject: "Donald Trump" }), false);
     assert.equal(isTarget2026Poll({ poll_type: "approval", subject: "Congress" }), false);
+  });
+});
+
+describe("isTargetIngestPoll", () => {
+  it("also keeps 2028 presidential primaries", () => {
+    assert.equal(isTargetIngestPoll({ poll_type: "presidential-primary", subject: "2028 Democratic" }), true);
+    assert.equal(isTargetIngestPoll({ poll_type: "presidential-primary", subject: "2028 Republican" }), true);
+    assert.equal(isTarget2026Poll({ poll_type: "presidential-primary", subject: "2028 Democratic" }), false);
   });
 });
 

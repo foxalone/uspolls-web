@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
 import { getAuth, type Auth } from "firebase-admin/auth";
 import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import { getMessaging, type Messaging } from "firebase-admin/messaging";
 
 const APP_NAME = "uspolls-server";
 
@@ -75,4 +76,8 @@ export function getFirestoreDb(): Firestore {
 
 export function getFirebaseAuth(): Auth {
   return getAuth(getFirebaseAdminApp());
+}
+
+export function getFirebaseMessaging(): Messaging {
+  return getMessaging(getFirebaseAdminApp());
 }

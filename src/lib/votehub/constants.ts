@@ -26,6 +26,7 @@ export const TARGET_POLL_TYPES = [
   "us-representative",
   "governor",
   "approval",
+  "presidential-primary",
 ] as const;
 
 export type TargetPollType = (typeof TARGET_POLL_TYPES)[number];

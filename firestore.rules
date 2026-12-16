@@ -28,6 +28,10 @@ service cloud.firestore {
     // Collection: system/votehub_sync
     // Importer watermark / lock. Admin SDK only.
     //
+    // Collection: system/presidential_watch
+    // Seen 2028 poll ids + last alert. Written by the scheduled Cloud Function.
+    // Admin SDK only.
+    //
     // Collection: historical_polls/{id}
     // 2024 national head-to-head archive: Trump–Biden, then Trump–Harris
     // from July 21, 2024. Written by scripts/seed-trump-biden-2024.ts.

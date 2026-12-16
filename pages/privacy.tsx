@@ -8,7 +8,7 @@ const copy = {
     description: "How VotePulse collects, uses, and shares information in the website and Android app.",
     eyebrow: "Legal",
     h1: "Privacy policy",
-    updated: "Last updated: December 14, 2026",
+    updated: "Last updated: December 16, 2026",
     lead: `${SITE_NAME} (${SITE_URL}) is an independent U.S. presidential election guide. This policy covers the website and the Android app (package site.votepulse.app).`,
     contact: "Questions: ",
     deleteHeading: "Delete your data",
@@ -21,7 +21,7 @@ const copy = {
     sections: [
       {
         heading: "What we collect",
-        body: "The app and site show public poll results, election calendar dates, and campaign news. We do not require an account. On Android we may process: app language and theme preferences stored on the device; a Firebase Cloud Messaging token so we can send optional alerts about new polls; and basic device identifiers used by Google Play services. The website may store a language preference in the browser.",
+        body: "The app and site show public poll results, election calendar dates, and campaign news. We do not require an account. On Android we may process: app language and theme preferences stored on the device; a Firebase Cloud Messaging token so we can send optional alerts about new polls; and basic device identifiers used by Google Play services. The browser stores your language, theme and party filter locally. Optional Google sign-in uses Firebase Authentication, which processes your Google identifier, name and email and keeps your session in this browser until sign-out. The party filter is not linked to your account.",
       },
       {
         heading: "Notifications",
@@ -62,7 +62,7 @@ const copy = {
     description: "Cómo VotePulse recopila, usa y comparte información en el sitio y la app de Android.",
     eyebrow: "Legal",
     h1: "Política de privacidad",
-    updated: "Última actualización: 14 de diciembre de 2026",
+    updated: "Última actualización: 16 de diciembre de 2026",
     lead: `${SITE_NAME} (${SITE_URL}) es una guía independiente de la elección presidencial de EE. UU. Esta política cubre el sitio web y la app de Android (paquete site.votepulse.app).`,
     contact: "Consultas: ",
     deleteHeading: "Eliminar tus datos",
@@ -75,7 +75,7 @@ const copy = {
     sections: [
       {
         heading: "Qué recopilamos",
-        body: "La app y el sitio muestran encuestas públicas, el calendario electoral y noticias de campaña. No pedimos una cuenta. En Android podemos tratar: idioma y tema guardados en el dispositivo; un token de Firebase Cloud Messaging para avisos opcionales de encuestas nuevas; e identificadores básicos de Google Play services. El sitio puede guardar el idioma en el navegador.",
+        body: "La app y el sitio muestran encuestas públicas, el calendario electoral y noticias de campaña. No pedimos una cuenta. En Android podemos tratar: idioma y tema guardados en el dispositivo; un token de Firebase Cloud Messaging para avisos opcionales de encuestas nuevas; e identificadores básicos de Google Play services. El navegador guarda localmente el idioma, el tema y el filtro de partido. El acceso opcional con Google usa Firebase Authentication, que procesa tu identificador, nombre y correo y mantiene la sesión en el navegador hasta que la cierres. El filtro de partido no se vincula a tu cuenta.",
       },
       {
         heading: "Notificaciones",
@@ -116,7 +116,7 @@ const copy = {
     description: "Как VotePulse собирает, использует и передаёт данные на сайте и в приложении Android.",
     eyebrow: "Правовая информация",
     h1: "Политика конфиденциальности",
-    updated: "Обновлено: 14 декабря 2026",
+    updated: "Обновлено: 16 декабря 2026",
     lead: `${SITE_NAME} (${SITE_URL}) — независимый справочник по президентским выборам в США. Эта политика относится к сайту и приложению Android (пакет site.votepulse.app).`,
     contact: "Вопросы: ",
     deleteHeading: "Удаление данных",
@@ -129,7 +129,7 @@ const copy = {
     sections: [
       {
         heading: "Что мы собираем",
-        body: "Приложение и сайт показывают публичные опросы, календарь выборов и новости кампании. Аккаунт не нужен. На Android можем обрабатывать: язык и тему на устройстве; токен Firebase Cloud Messaging для необязательных уведомлений о новых опросах; базовые идентификаторы Google Play services. Сайт может сохранить язык в браузере.",
+        body: "Приложение и сайт показывают публичные опросы, календарь выборов и новости кампании. Аккаунт не нужен. На Android можем обрабатывать: язык и тему на устройстве; токен Firebase Cloud Messaging для необязательных уведомлений о новых опросах; базовые идентификаторы Google Play services. Язык, тема и фильтр партий сохраняются локально в браузере. При добровольном входе через Google сервис Firebase Authentication обрабатывает идентификатор, имя и почту и сохраняет сеанс в браузере до выхода. Фильтр партий не привязан к аккаунту.",
       },
       {
         heading: "Уведомления",

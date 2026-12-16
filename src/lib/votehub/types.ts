@@ -37,7 +37,8 @@ export type RaceType =
   | "house"
   | "governor"
   | "generic_ballot"
-  | "presidential_approval";
+  | "presidential_approval"
+  | "presidential_primary";
 
 export type NormalizedRace = {
   election_year: number | null;

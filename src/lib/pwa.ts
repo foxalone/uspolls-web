@@ -12,8 +12,13 @@ declare global {
   }
 }
 
+export function isAndroidApp(): boolean {
+  return /VotePulseAndroid/i.test(navigator.userAgent);
+}
+
 export function isStandaloneDisplay(): boolean {
   return (
+    isAndroidApp() ||
     window.matchMedia("(display-mode: standalone)").matches ||
     window.matchMedia("(display-mode: fullscreen)").matches ||
     Boolean((navigator as Navigator & { standalone?: boolean }).standalone)

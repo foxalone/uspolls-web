@@ -1,3 +1,4 @@
+import { house, palette } from "../lib/polls/pollsterStyle";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { languageLocale, useLanguage, type Language } from "../lib/language";
 import type { HistoricalPollRow } from "../lib/polls/historical";
@@ -165,6 +166,7 @@ export function Historical2024Board({
   const republican = cycle === "2012" ? t.romney : t.trump;
   const [pollster, setPollster] = useState("all");
   const { rows: polls, pollsterCounts, error, loading, hasMore, loadMore } = useHistoricalPages(cycle);
+  const colors = palette(pollsterCounts.map(item => house(item.pollster)));
   const selected = useHistoricalPollster(cycle, pollster);
   const [sides, setSides] = useState({ trump: true, biden: cycle !== "2016", harris: cycle === "2024", clinton: cycle === "2016" });
   const barsRef = useRef<HTMLDivElement>(null);
@@ -314,7 +316,7 @@ export function Historical2024Board({
       {variant === "list" && (visible.length > 0 || (loading && polls.length === 0)) && (shown.length > 0 || showResult) ? (
         <div className="poll-rows" role="list" aria-label={lead} aria-busy={loading || selected.loading}>
           {showResult ? <ListResult language={language} names={resultNames} official={official} trump={sides.trump} democrat={officialOn} lead={resultLead} /> : null}
-          {entries.map((entry) => entry.kind === "news" ? <NewsRow key="2024-07-21-news" language={language} label={t.news} text={t.newsHover} /> : <ListCard key={entry.poll.id} entry={entry} language={language} names={cardNames} />)}
+          {entries.map((entry) => entry.kind === "news" ? <NewsRow key="2024-07-21-news" language={language} label={t.news} text={t.newsHover} /> : <ListCard color={colors.get(house(entry.poll.pollster))} key={entry.poll.id} entry={entry} language={language} names={cardNames} />)}
           {loadingMore ? <LoadingMoreRow label={t.loadingMore} /> : null}
           {hasMore && pollster === "all" ? <div ref={moreRef} className="poll-more" /> : null}
         </div>
@@ -466,7 +468,7 @@ function CandidateLines({ trumpPct, democratPct, democratName, democratKey, trum
   );
 }
 
-function ListCard({ entry, language, names }: { entry: ShownPoll; language: Language; names: { trump: string; biden: string; harris: string; clinton: string; obama: string } }) {
+function ListCard({ entry, language, names, color }: { color?: string; entry: ShownPoll; language: Language; names: { trump: string; biden: string; harris: string; clinton: string; obama: string } }) {
   const { poll, trump, democrat } = entry;
   const democratName = democratLabel(poll.democrat, names);
   const scores = [trump ? `${names.trump} ${formatPercent(poll.trumpPct)}` : "", democrat ? `${democratName} ${formatPercent(poll.democratPct)}` : ""].filter(Boolean).join(", ");
@@ -474,7 +476,11 @@ function ListCard({ entry, language, names }: { entry: ShownPoll; language: Lang
     <article className={`poll-row${leadClass(poll.trumpPct, poll.democratPct)}`} role="listitem" aria-label={`${formatRecorded(poll.recordedOn, language)}, ${poll.pollster}, ${scores}`}>
       <div className="poll-row__meta">
         <p className="poll-bar__date">{formatRecorded(poll.recordedOn, language)}</p>
-        <p className="poll-bar__pollster">{poll.pollster}</p>
+        <p className="poll-bar__pollster house-name" style={{ color }}>
+          ● {poll.sourceUrl && /^https?:\/\//i.test(poll.sourceUrl)
+            ? <a href={poll.sourceUrl} target="_blank" rel="noreferrer">{poll.pollster}</a>
+            : poll.pollster}
+        </p>
       </div>
       <CandidateLines trumpPct={poll.trumpPct} democratPct={poll.democratPct} democratName={democratName} democratKey={poll.democrat === "Harris" ? "harris" : "biden"} trump={trump} democrat={democrat} names={names} />
     </article>

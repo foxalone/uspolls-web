@@ -2202,3 +2202,108 @@ a.hub-entity {
     font-size: 0.75rem;
   }
 }
+
+.house-options {
+  display: flex;
+  gap: .5rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  padding: .75rem 0;
+}
+.house-options button {
+  flex: none;
+  border: 1px solid var(--campaign-stroke);
+  padding: .5rem .85rem;
+  border-radius: 2rem;
+  background: var(--campaign-panel);
+  color: var(--campaign-ink);
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.house-options button[aria-pressed=true] {
+  background: var(--campaign-ink);
+  color: var(--campaign-panel);
+}
+.house-options + .poll-tabs { margin-top: .35rem; }
+.house-options + .poll-tabs button { flex: 1; }
+.house-name { display: inline-block; font-weight: 750; }
+.house-name a, .race-card h2 a { color: inherit; }
+[data-theme="light"] .house-name { filter: brightness(.62); }
+[data-theme="dark"] .house-name { filter: brightness(1.35); }
+.poll-list { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
+.race-card { position: relative; min-width: 0; overflow-wrap: anywhere; }
+.race-card h2 a { text-decoration: none; }
+.race-card h2 a::after { content: ""; position: absolute; inset: 0; }
+.race-card:hover { border-color: var(--campaign-accent); }
+.race-card .campaign-text-link { position: relative; }
+.race-score { display: grid; grid-template-columns: 1fr auto; gap: .35rem; margin: 1rem 0; }
+.race-score > div { grid-column: 1 / -1; background: var(--campaign-stroke); }
+.race-score div { height: .5rem; border-radius: 1rem; }
+
+.header-circle {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--campaign-stroke);
+  border-radius: 50%;
+  background: var(--campaign-panel);
+  color: var(--campaign-ink);
+  cursor: pointer;
+  font-size: 1.5rem;
+}
+.header-circle:hover, .party-filter[open] summary { border-color: var(--campaign-accent); }
+.party-filter { position: relative; }
+.party-filter summary::-webkit-details-marker { display: none; }
+.party-filter > div {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + .55rem);
+  right: 0;
+  padding: .4rem;
+  width: max-content;
+  min-width: 12rem;
+}
+.party-filter > div, .profile-panel {
+  background: var(--campaign-panel);
+  color: var(--campaign-ink);
+  border: 1px solid var(--campaign-stroke);
+  border-radius: 1.25rem;
+  box-shadow: 0 14px 48px #0003;
+}
+.party-filter button, .profile-languages button, .profile-login {
+  border: none;
+  border-radius: .9rem;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  padding: .75rem;
+  cursor: pointer;
+}
+.party-filter button { display: flex; width: 100%; align-items: center; gap: .75rem; }
+.party-filter button:hover, .profile-languages button:hover { background: var(--campaign-panel-2); }
+.party-filter button[aria-pressed=true], .profile-languages button[aria-pressed=true], .profile-login {
+  background: var(--campaign-ink);
+  color: var(--campaign-panel);
+  font-weight: 700;
+}
+.party-icon { display: inline-flex; width: 32px; justify-content: center; align-items: center; vertical-align: middle; }
+.party-icon i { width: 29px; height: 29px; background: center / contain no-repeat; flex: none; }
+.party-icon .party-dem { background-image: url(/ic_party_donkey.png); }
+.party-icon .party-rep { background-image: url(/ic_party_elephant.png); }
+.party-icon--all i { width: 20px; height: 20px; }
+.party-icon--all i + i { margin-left: -6px; }
+.race-card .party-icon i { width: 22px; height: 22px; }
+.profile-panel { width: min(24rem, 92vw); padding: 0; margin: auto; }
+.profile-panel::backdrop { background: #07152b88; backdrop-filter: blur(4px); }
+.profile-panel > div { display: grid; gap: .9rem; padding: 1.4rem; overflow-wrap: anywhere; }
+.profile-title, .profile-languages { display: flex; align-items: center; justify-content: space-between; }
+.profile-title h2 { margin: 0; }
+.profile-languages { flex-wrap: wrap; background: var(--campaign-panel-2); border-radius: 1rem; padding: .2rem; }
+.profile-languages button { flex: 1; }
+.profile-panel .theme-switcher--full { display: flex; justify-content: space-around; }
+.profile-panel .hold-menu--theme { display: none; }
+.profile-panel a { color: var(--campaign-subtle); font-size: .9rem; }

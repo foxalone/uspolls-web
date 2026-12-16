@@ -13,11 +13,12 @@ describe("discoverMvpSubjects", () => {
       { subject: "JD Vance", poll_types: ["favorability"] },
       { subject: "Congress", poll_types: ["approval"] },
       { subject: "2028 Democratic", poll_types: ["presidential-primary"] },
+      { subject: "2028 Republican", poll_types: ["presidential-primary"] },
     ]);
 
     assert.deepEqual(
       discovered.map((row) => row.subject).sort(),
-      ["2026", "2026 Georgia", "2026 PA-07", "Donald Trump"],
+      ["2026", "2026 Georgia", "2026 PA-07", "2028 Democratic", "2028 Republican", "Donald Trump"],
     );
     assert.deepEqual(
       discovered.find((row) => row.subject === "Donald Trump")?.poll_types,

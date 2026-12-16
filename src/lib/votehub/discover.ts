@@ -18,6 +18,7 @@ export function isRelevantMvpSubject(subject: string, pollTypes: string[]): bool
   if (slugifySubject(subject) === TRUMP_APPROVAL_SUBJECT_SLUG && types.has("approval")) {
     return true;
   }
+  if (/^2028\b/.test(subject) && types.has("presidential-primary")) return true;
   if (!/^2026\b/.test(subject)) return false;
   return (
     types.has("generic-ballot") ||
@@ -68,5 +69,6 @@ export function voteHubQueryPlan(): Array<{ poll_type: TargetPollType; subject?:
     { poll_type: "us-representative" },
     { poll_type: "governor" },
     { poll_type: "approval", subject: TRUMP_APPROVAL_SUBJECT_SLUG },
+    { poll_type: "presidential-primary" },
   ];
 }
