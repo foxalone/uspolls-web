@@ -1,3 +1,4 @@
+import { supplemental } from "./supplemental";
 import { readSnapshot } from "./pollSnapshot";
 import { snapshotExpiry } from "./pollSchedule";
 import { PRESIDENTIAL_POLLS, type PresidentialPoll } from "../../data/presidential2028";
@@ -8,8 +9,6 @@ import { primaryLabels } from "./primaryLabels";
 import { fetchWikipediaMatchups, fetchWikiPrimaries } from "./wikipediaMatchups";
 
 const LIVE_FROM_DATE = "2026-01-01";
-
-const MAX_PER_KIND = 200;
 
 type CacheEntry = { expires: number; polls: PresidentialPoll[] };
 
@@ -49,7 +48,9 @@ export function mapVoteHubPrimaryPoll(poll: VoteHubPoll): PresidentialPoll | nul
   const id = asTrimmedString(poll.id);
   const pollster = asTrimmedString(poll.pollster);
   const endDate = asTrimmedString(poll.end_date);
-  const party = partyFromSubject(asTrimmedString(poll.subject));
+  const subject = asTrimmedString(poll.subject) ?? "";
+  const regional = /^2028 ([A-Za-z ]+) (Democratic|Republican)$/.exec(subject);
+  const party = partyFromSubject(regional ? "2028 " + regional[2] : subject);
   if (!id || !pollster || !endDate || !party) return null;
 
   const results = (Array.isArray(poll.answers) ? poll.answers : [])
@@ -65,6 +66,13 @@ export function mapVoteHubPrimaryPoll(poll: VoteHubPoll): PresidentialPoll | nul
 
   if (results.length < 2) return null;
 
+  const labels = primaryLabels(party === "republican" ? "Republican" : "Democratic");
+  const region = regional?.[1];
+  const scope = region ? {
+    en: labels.scope.en.replace("National", region),
+    es: labels.scope.es.replace("Nacional", region),
+    ru: labels.scope.ru.replace("Общенациональный", region),
+  } : labels.scope;
   return {
     id,
     pollster,
@@ -73,7 +81,7 @@ export function mapVoteHubPrimaryPoll(poll: VoteHubPoll): PresidentialPoll | nul
     endDate,
     sampleSize: asFiniteNumber(poll.sample_size) ?? 0,
     population: mapPopulation(poll.population),
-    ...primaryLabels(party === "republican" ? "Republican" : "Democratic"),
+    question: labels.question, scope,
     results,
     kind: "primary",
     source: "votehub",
@@ -104,7 +112,7 @@ function primaryHouse(name: string) {
 
 export function fingerprint(poll: PresidentialPoll) {
   if (poll.kind === "primary") {
-    return [poll.kind, poll.question.en, poll.endDate, primaryHouse(poll.pollster)].join("|");
+    return [poll.kind, poll.scope.en.split(" · ")[0], poll.question.en, poll.endDate, primaryHouse(poll.pollster)].join("|");
   }
   const top = poll.results
     .filter((row) => !/^undecided$/i.test(row.candidate))
@@ -127,9 +135,9 @@ export function mergePresidentialPolls(
   for (const poll of [...ranked, ...manual.map((row) => ({ ...row, kind: row.kind ?? "matchup" as const, source: row.source ?? "manual" as const }))]) {
     const key = fingerprint(poll);
     const citation = poll.kind === "primary" && poll.sourceUrl !== "https://votehub.com/polls/api/"
-      ? [poll.question.en, poll.endDate, poll.sourceUrl.split("#")[0]].join("|") : null;
+      ? [poll.scope.en, poll.question.en, poll.endDate, poll.sourceUrl.split("#")[0]].join("|") : null;
     const wave = citation && poll.sampleSize > 0
-      ? [poll.question.en, poll.sourceUrl.split("#")[0], poll.startDate, poll.sampleSize].join("|") : null;
+      ? [poll.scope.en, poll.question.en, poll.sourceUrl.split("#")[0], poll.startDate, poll.sampleSize].join("|") : null;
     if (seen.has(poll.id) || seen.has(key) || (citation && seen.has(citation)) || (wave && seen.has(wave))) continue;
     if (wave) seen.add(wave);
     if (citation) seen.add(citation);
@@ -137,18 +145,16 @@ export function mergePresidentialPolls(
     seen.add(key);
     merged.push(poll);
   }
-  const remaining = { primary: MAX_PER_KIND, matchup: MAX_PER_KIND };
   return merged
-    .sort((a, b) => b.endDate.localeCompare(a.endDate) || a.pollster.localeCompare(b.pollster) || a.id.localeCompare(b.id))
-    .filter(poll => remaining[poll.kind ?? "matchup"]-- > 0);
+    .sort((a, b) => b.endDate.localeCompare(a.endDate) || a.pollster.localeCompare(b.pollster) || a.id.localeCompare(b.id));
 }
 
 export async function fetchVoteHub2028Primaries(): Promise<PresidentialPoll[]> {
   const rows = await fetchVoteHubPolls({
     poll_type: "presidential-primary",
-    from_date: LIVE_FROM_DATE,
+    from_date: LIVE_FROM_DATE, limit: "500",
   });
-  return rows.map(mapVoteHubPrimaryPoll).filter((row): row is PresidentialPoll => Boolean(row));
+  return rows.filter(row => String(row.end_date) >= LIVE_FROM_DATE).map(mapVoteHubPrimaryPoll).filter((row): row is PresidentialPoll => Boolean(row));
 }
 
 const feeds = {
@@ -173,14 +179,18 @@ export async function fetchDailyPolls(previous: PresidentialPoll[]) {
       return poll.kind === "primary" && poll.question.en.toLowerCase().startsWith(name);
     });
   }));
-  return mergePresidentialPolls(groups.flat());
+  // A partial provider response must not silently erase older results.
+  const existing = new Map(previous.map(poll => [fingerprint(poll), poll.id]));
+  return mergePresidentialPolls([...previous, ...groups.flat(), ...supplemental])
+    .map(poll => ({ ...poll, id: existing.get(fingerprint(poll)) ?? poll.id }));
 }
 
 let pending: Promise<PresidentialPoll[]> | undefined;
 
 async function loadDailySnapshot() {
   const { getFirestoreDb } = await import("../firebase/admin");
-  const polls = await readSnapshot(getFirestoreDb());
+  const stored = await readSnapshot(getFirestoreDb());
+  const polls = stored.length ? mergePresidentialPolls([...stored, ...supplemental], []) : [];
   if (!polls.length) throw new Error("Daily polls not initialized");
   cache = { expires: snapshotExpiry(Date.now()), polls };
   return polls;

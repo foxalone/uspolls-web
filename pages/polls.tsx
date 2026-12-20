@@ -208,7 +208,7 @@ export default function PollsPage() {
                   {party !== "all" && <span role="img" aria-label={t[party]} title={t[party]}><PartyIcon value={party} /></span>}
                 </div>
                 <h2><Link prefetch={false} href={`/polls/${encodeURIComponent(poll.id)}`}>{poll.question[language]}</Link></h2>
-                <p>{poll.scope[language]} · {POPULATION[language][poll.population]} · {poll.sampleSize.toLocaleString(locale)} {t.sample}</p>
+                <p>{poll.scope[language]}{poll.sampleSize > 0 && <> · {POPULATION[language][poll.population]} · {poll.sampleSize.toLocaleString(locale)} {t.sample}</>}</p>
                 {poll.results.slice(0, 2).map(result => (
                   <div className="race-score" key={result.candidate}>
                     <span>{result.candidate}</span><strong>{result.percent}%</strong>

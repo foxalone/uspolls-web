@@ -44,7 +44,7 @@ export default function PollDetailPage({ poll }: { poll: PresidentialPoll }) {
           <p>{poll.question[language]}</p>
         </section>
         <section className="campaign-panel">
-          <p>{poll.scope[language]} · {t.population[poll.population]} · {poll.sampleSize.toLocaleString(locale)} {t.sample}</p>
+          <p>{poll.scope[language]}{poll.sampleSize > 0 && <> · {t.population[poll.population]} · {poll.sampleSize.toLocaleString(locale)} {t.sample}</>}</p>
           <p>{formatNyDate(poll.startDate, locale)} – {date}</p>
           <ul className="hub-directory">
             {poll.results.map((result) => (

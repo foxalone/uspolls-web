@@ -35,7 +35,8 @@ function isRetryableStatus(status: number) {
 }
 
 async function votehubFetch<T>(path: string, params?: Record<string, string>): Promise<T> {
-  const url = new URL(path, `${votehubBaseUrl()}/`);
+  const base = votehubBaseUrl();
+  const url = new URL(path, `${base === "https://api.votehub.com" ? DEFAULT_VOTEHUB_API_BASE : base}/`);
   if (params) {
     for (const [key, value] of Object.entries(params)) {
       if (value) url.searchParams.set(key, value);
@@ -107,6 +108,9 @@ async function votehubFetch<T>(path: string, params?: Record<string, string>): P
 }
 
 function asPollArray(value: unknown, context: string): VoteHubPoll[] {
+  if (value && typeof value === "object" && "items" in value && Array.isArray(value.items)) {
+    value = value.items;
+  }
   const rows = Array.isArray(value)
     ? value
     : value && typeof value === "object" && Array.isArray((value as { polls?: unknown }).polls)

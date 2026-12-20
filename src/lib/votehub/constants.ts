@@ -1,6 +1,6 @@
 export const VOTEHUB_SOURCE = "votehub" as const;
 
-export const DEFAULT_VOTEHUB_API_BASE = "https://api.votehub.com";
+export const DEFAULT_VOTEHUB_API_BASE = "https://polling.votehub.com";
 
 export const BOOTSTRAP_FROM_DATE = "2025-01-01";
 

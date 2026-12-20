@@ -15,9 +15,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader("Cache-Control", `public, max-age=${ttl}, s-maxage=${ttl}, must-revalidate`);
     if (req.method === "HEAD") return res.status(200).end();
     return res.status(200).json({
-      source: "votehub+wikipedia",
+      source: "votehub+wikipedia+manual",
       attribution:
-        "VoteHub (votehub.com), CC BY 4.0. Additional nationwide 2028 primary and matchup results compiled from English Wikipedia tables (CC BY-SA 4.0). Original sources are linked per poll.",
+        "VoteHub (votehub.com), CC BY 4.0. Additional nationwide 2028 primary and matchup results compiled from English Wikipedia tables (CC BY-SA 4.0). Additional national and state results from RealClearPolling and published reports. Sources are linked per poll.",
       count: polls.length,
       polls,
     });

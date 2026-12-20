@@ -19,5 +19,5 @@ export function nextPollRun(now: number) {
 export function snapshotExpiry(now: number) {
   const hour = clock.format(now);
   if (hour >= "07:30" && hour < "07:32") return now + 5000;
-  return nextPollRun(now);
+  return Math.min(nextPollRun(now), now + 15 * 60_000);
 }
