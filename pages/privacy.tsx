@@ -5,14 +5,14 @@ import { SITE_NAME, SITE_URL, SUPPORT_EMAIL } from "../src/lib/site";
 const copy = {
   en: {
     title: "Privacy policy",
-    description: "How VotePulse collects, uses, and shares information in the website and Android app.",
+    description: "How VotePulse collects, uses, and shares information in the website and mobile apps.",
     eyebrow: "Legal",
     h1: "Privacy policy",
-    updated: "Last updated: December 16, 2026",
-    lead: `${SITE_NAME} (${SITE_URL}) is an independent U.S. presidential election guide. This policy covers the website and the Android app (package site.votepulse.app).`,
+    updated: "Last updated: December 21, 2026",
+    lead: `${SITE_NAME} (${SITE_URL}) is an independent U.S. presidential election guide. This policy covers the website and the Android and iOS apps (package site.votepulse.app).`,
     contact: "Questions: ",
     deleteHeading: "Delete your data",
-    deleteLead: "VotePulse (Google Play package site.votepulse.app) does not use accounts. To request deletion of data associated with your device:",
+    deleteLead: "VotePulse (site.votepulse.app) does not use accounts. To request deletion of data associated with your device:",
     deleteSteps: [
       `Email ${SUPPORT_EMAIL} with the subject “Delete my data”.`,
       "Describe the data you want removed, such as prior support correspondence. Send the request from the address used to contact us. Do not send passwords or device identifiers.",
@@ -29,7 +29,7 @@ const copy = {
       },
       {
         heading: "Advertising",
-        body: "The Android app uses Google AdMob. Google AdMob may collect and share the advertising ID and other device identifiers, IP addresses used to estimate approximate location, app interactions, and diagnostics for advertising, analytics, and fraud prevention. When required, the app asks for consent. You can review or withdraw your choices in Profile → Ad privacy options when that control is available, and reset or limit the advertising ID in Android settings. Ads may appear when you move between screens.",
+        body: "VotePulse uses Google AdMob on Android and starting with version 1.0.1 on iOS. On iOS, language and theme preferences stay on the device. You can delete the app to clear them. Ad personalization is disabled on iOS. Google may process ad views, crashes and performance data. Google AdMob may collect and share the advertising ID and other device identifiers, IP addresses used to estimate approximate location, app interactions, and diagnostics for advertising, analytics, and fraud prevention. When required, the app asks for consent. You can review or withdraw your choices in Profile → Ad privacy options when that control is available, and reset or limit the advertising ID in Android settings. Ads may appear when you move between screens.",
       },
       {
         heading: "Analytics and crash reports",
@@ -59,14 +59,14 @@ const copy = {
   },
   es: {
     title: "Política de privacidad",
-    description: "Cómo VotePulse recopila, usa y comparte información en el sitio y la app de Android.",
+    description: "Cómo VotePulse recopila, usa y comparte información en el sitio y las apps de Android e iOS.",
     eyebrow: "Legal",
     h1: "Política de privacidad",
-    updated: "Última actualización: 16 de diciembre de 2026",
-    lead: `${SITE_NAME} (${SITE_URL}) es una guía independiente de la elección presidencial de EE. UU. Esta política cubre el sitio web y la app de Android (paquete site.votepulse.app).`,
+    updated: "Última actualización: 21 de diciembre de 2026",
+    lead: `${SITE_NAME} (${SITE_URL}) es una guía independiente de la elección presidencial de EE. UU. Esta política cubre el sitio web y las apps de Android e iOS (paquete site.votepulse.app).`,
     contact: "Consultas: ",
     deleteHeading: "Eliminar tus datos",
-    deleteLead: "VotePulse (paquete de Google Play site.votepulse.app) no usa cuentas. Para pedir la eliminación de datos asociados a tu dispositivo:",
+    deleteLead: "VotePulse (site.votepulse.app) no usa cuentas. Para pedir la eliminación de datos asociados a tu dispositivo:",
     deleteSteps: [
       `Escribe a ${SUPPORT_EMAIL} con el asunto “Delete my data”.`,
       "Indica qué datos quieres eliminar, como mensajes de soporte anteriores. Usa la dirección original. No envíes contraseñas ni identificadores del dispositivo.",
@@ -83,7 +83,7 @@ const copy = {
       },
       {
         heading: "Publicidad",
-        body: "La app de Android usa Google AdMob. Google AdMob puede recopilar y compartir el identificador de publicidad y otros identificadores del dispositivo, direcciones IP para estimar la ubicación aproximada, interacciones con la app y datos de diagnóstico para publicidad, análisis y prevención de fraude. Cuando es necesario, la app solicita tu consentimiento. Puedes revisar o retirar tus preferencias en Perfil → Opciones de privacidad de anuncios si aparece ese control, y restablecer o limitar el identificador en los ajustes de Android. Los anuncios pueden aparecer al cambiar de pantalla.",
+        body: "VotePulse usa Google AdMob en Android y a partir de la versión 1.0.1 en iOS. En iOS, el idioma y el tema se guardan en el dispositivo y puedes borrarlos al eliminar la app. La personalización de anuncios está desactivada en iOS. Google puede procesar impresiones de anuncios, errores y datos de rendimiento. Google AdMob puede recopilar y compartir el identificador de publicidad y otros identificadores del dispositivo, direcciones IP para estimar la ubicación aproximada, interacciones con la app y datos de diagnóstico para publicidad, análisis y prevención de fraude. Cuando es necesario, la app solicita tu consentimiento. Puedes revisar o retirar tus preferencias en Perfil → Opciones de privacidad de anuncios si aparece ese control, y restablecer o limitar el identificador en los ajustes de Android. Los anuncios pueden aparecer al cambiar de pantalla.",
       },
       {
         heading: "Analítica e informes de fallos",
@@ -113,14 +113,14 @@ const copy = {
   },
   ru: {
     title: "Политика конфиденциальности",
-    description: "Как VotePulse собирает, использует и передаёт данные на сайте и в приложении Android.",
+    description: "Как VotePulse собирает, использует и передаёт данные на сайте и в приложениях для Android и iOS.",
     eyebrow: "Правовая информация",
     h1: "Политика конфиденциальности",
-    updated: "Обновлено: 16 декабря 2026",
-    lead: `${SITE_NAME} (${SITE_URL}) — независимый справочник по президентским выборам в США. Эта политика относится к сайту и приложению Android (пакет site.votepulse.app).`,
+    updated: "Обновлено: 21 декабря 2026",
+    lead: `${SITE_NAME} (${SITE_URL}) — независимый справочник по президентским выборам в США. Эта политика относится к сайту и приложениям для Android и iOS (пакет site.votepulse.app).`,
     contact: "Вопросы: ",
     deleteHeading: "Удаление данных",
-    deleteLead: "VotePulse (пакет Google Play site.votepulse.app) не использует аккаунты. Чтобы запросить удаление данных, связанных с устройством:",
+    deleteLead: "VotePulse (site.votepulse.app) не использует аккаунты. Чтобы запросить удаление данных, связанных с устройством:",
     deleteSteps: [
       `Напишите на ${SUPPORT_EMAIL} с темой «Delete my data».`,
       "Укажите, какие данные удалить, например переписку с поддержкой. Пишите с адреса, с которого обращались. Не присылайте пароли или идентификаторы устройства.",
@@ -137,7 +137,7 @@ const copy = {
       },
       {
         heading: "Реклама",
-        body: "Приложение Android использует Google AdMob. Google AdMob может собирать и передавать рекламный и другие идентификаторы устройства, IP-адрес для определения приблизительного местоположения, сведения о взаимодействиях с приложением и диагностические данные для рекламы, аналитики и предотвращения мошенничества. При необходимости приложение запрашивает согласие. Его можно изменить или отозвать в разделе настроек конфиденциальности рекламы в профиле, когда он доступен. Рекламный идентификатор можно сбросить или ограничить в настройках Android. Реклама может появляться при переходе между экранами.",
+        body: "VotePulse использует Google AdMob на Android и с версии 1.0.1 на iOS. В iOS язык и тема хранятся на устройстве. Удаление приложения стирает эти настройки. Персонализация рекламы в iOS отключена. Google может обрабатывать сведения о показах рекламы, сбоях и производительности. Google AdMob может собирать и передавать рекламный и другие идентификаторы устройства, IP-адрес для определения приблизительного местоположения, сведения о взаимодействиях с приложением и диагностические данные для рекламы, аналитики и предотвращения мошенничества. При необходимости приложение запрашивает согласие. Его можно изменить или отозвать в разделе настроек конфиденциальности рекламы в профиле, когда он доступен. Рекламный идентификатор можно сбросить или ограничить в настройках Android. Реклама может появляться при переходе между экранами.",
       },
       {
         heading: "Аналитика и сбои",
