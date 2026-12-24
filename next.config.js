@@ -30,7 +30,8 @@ const nextConfig = {
   async rewrites() {
     return [
       {
-        source: "/sitemap.xml",
+        source: "/:edition(es|ru)/news/:id", destination: "/news/:id?edition=:edition" },
+      { source: "/sitemap.xml",
         destination: "/api/sitemap",
       },
       {

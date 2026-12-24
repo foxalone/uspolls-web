@@ -1,4 +1,4 @@
-export type NewsText = { en: string; es: string };
+export type NewsText = { en: string; es: string; ru?: string };
 
 export type NewsImage = {
   url: string;
@@ -48,6 +48,7 @@ export type PublicNewsCard = {
   topic: string;
   image: NewsImage | null;
   video?: { url: string } | null;
+  matchup?: {pollId:string; previous:string[]; results:{candidate:string;percent:number;party:string;photo:NewsImage|null}[]};
   sortKey: number;
 };
 

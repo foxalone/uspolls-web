@@ -90,14 +90,15 @@ function videoUrlOf(value: unknown) {
   return typeof url === "string" && url.startsWith("https://") ? url : null;
 }
 
-function textPair(value: { en?: unknown; es?: unknown } | undefined) {
+function textPair(value: { en?: unknown; es?: unknown; ru?: unknown } | undefined) {
   return {
+    ...(typeof value?.ru === "string" ? {ru:value.ru}:{}),
     en: typeof value?.en === "string" ? value.en : "",
     es: typeof value?.es === "string" ? value.es : "",
   };
 }
 
-function asCard(id: string, data: Record<string, unknown> & { image?: { url?: unknown; author?: unknown; page?: unknown }; headline?: { en?: unknown; es?: unknown }; teaser?: { en?: unknown; es?: unknown }; body?: { en?: unknown; es?: unknown } }): PublicNewsCard | null {
+function asCard(id: string, data: Record<string, unknown> & { image?: { url?: unknown; author?: unknown; page?: unknown }; headline?: { en?: unknown; es?: unknown; ru?: unknown }; teaser?: { en?: unknown; es?: unknown; ru?: unknown }; body?: { en?: unknown; es?: unknown; ru?: unknown } }): PublicNewsCard | null {
   const image = data.image && typeof data.image.url === "string" ? {
     url: data.image.url,
     author: typeof data.image.author === "string" ? data.image.author : "",
@@ -109,6 +110,7 @@ function asCard(id: string, data: Record<string, unknown> & { image?: { url?: un
     url: typeof data.url === "string" ? data.url : "",
     source: typeof data.source === "string" ? data.source : "",
     publishedAt: typeof data.publishedAt === "string" ? data.publishedAt : "",
+    ...(data.matchup ? {matchup:data.matchup as NonNullable<PublicNewsCard["matchup"]>} : {}),
     headline: textPair(data.headline),
     teaser: textPair(data.teaser),
     body: textPair(data.body),
@@ -123,7 +125,7 @@ function asCard(id: string, data: Record<string, unknown> & { image?: { url?: un
 export async function listNewsSitemapEntries(limit = 2000) {
   const snap = await publishedCollection().orderBy("sortKey", "desc").limit(limit).select("publishedAt").get();
   return snap.docs.flatMap((doc) => {
-    if (!/^[a-f0-9]{24}$/.test(doc.id)) return [];
+    if (!/^(?:[a-f0-9]{24}|matchup-[a-z0-9-]{1,160}-[a-f0-9]{8})$/.test(doc.id)) return [];
     const publishedAt = doc.get("publishedAt");
     const lastmod = typeof publishedAt === "string" && /^\d{4}-\d{2}-\d{2}/.test(publishedAt)
       ? publishedAt.slice(0, 10)
@@ -133,7 +135,7 @@ export async function listNewsSitemapEntries(limit = 2000) {
 }
 
 export async function getPresidentialNews(id: string) {
-  if (!/^[a-f0-9]{24}$/.test(id)) return null;
+  if (!/^(?:[a-f0-9]{24}|matchup-[a-z0-9-]{1,160}-[a-f0-9]{8})$/.test(id)) return null;
   const snap = await publishedCollection().doc(id).get();
   if (!snap.exists) return null;
   return asCard(snap.id, snap.data() as Parameters<typeof asCard>[1]);

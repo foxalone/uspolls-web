@@ -236,7 +236,7 @@ export function PresidentialNews({ initial }: { initial: NewsPage }) {
           {packNews(items, columns).map((column, columnIndex) => (
             <div className={styles.column} key={columnIndex}>
               {column.map(({ item, index }) => (
-                <NewsCube item={item} index={index} text={text} photoLabel={t.photo} ageLabel={age(item.publishedAt, language)} key={item.id} />
+                <NewsCube item={item} index={index} text={item.matchup ? language : text} photoLabel={t.photo} ageLabel={age(item.publishedAt, language)} key={item.id} />
               ))}
               {loading ? <div className={styles.skeleton} aria-hidden="true" /> : null}
             </div>
@@ -258,7 +258,7 @@ export function RelatedNews({ items }: { items: PublicNewsCard[] }) {
   return (
     <div className={styles.related}>
       {items.map((item, index) => (
-        <NewsCube item={item} index={index} text={text} photoLabel={t.photo} ageLabel={age(item.publishedAt, language)} key={item.id} />
+        <NewsCube item={item} index={index} text={item.matchup ? language : text} photoLabel={t.photo} ageLabel={age(item.publishedAt, language)} key={item.id} />
       ))}
     </div>
   );
@@ -267,14 +267,14 @@ export function RelatedNews({ items }: { items: PublicNewsCard[] }) {
 export function NewsCube({ item, index, text, photoLabel, ageLabel, prefetch = true }: {
   item: PublicNewsCard;
   index: number;
-  text: "en" | "es";
+  text: Language;
   photoLabel: string;
   ageLabel: string;
   prefetch?: boolean;
 }) {
   const tone = index % 4;
   return (
-    <Link className={styles.card} data-tone={tone} href={`/news/${item.id}`} prefetch={prefetch}>
+    <Link className={styles.card} data-tone={tone} href={`${item.matchup && text!=="en"?"/"+text:""}/news/${item.id}`} prefetch={prefetch}>
       {item.video?.url ? (
         <span className={styles.photo}>
           {item.image ? <img src={item.image.url} alt="" loading={index < 3 ? "eager" : "lazy"} decoding="async" /> : null}

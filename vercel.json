@@ -1,5 +1,6 @@
 {
   "crons": [
+    { "path": "/api/cron/matchups", "schedule": "3,8,13,18,23,28,33,38,43,48,53,58 4-6 * * *" },
     {
       "path": "/api/cron/presidential-news",
       "schedule": "0 */3 * * *"

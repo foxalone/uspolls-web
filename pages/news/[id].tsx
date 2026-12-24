@@ -1,4 +1,7 @@
 import type { GetServerSideProps } from "next";
+import Head from "next/head";
+import { SITE_URL, OG_IMAGE_URL } from "../../src/lib/site";
+import { RACE_ENTITIES } from "../../src/lib/home/entities";
 import Link from "next/link";
 import { Seo } from "../../src/components/Seo";
 import { languageLocale, useLanguage, type Language } from "../../src/lib/language";
@@ -27,12 +30,13 @@ function when(iso: string, language: Language) {
   return date.toLocaleString(languageLocale(language), { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
 }
 
-type NewsItemProps = { item: PublicNewsCard | null; more: PublicNewsCard[]; detail: ArchiveDetail | null };
+type NewsItemProps = { edition: Language; item: PublicNewsCard | null; more: PublicNewsCard[]; detail: ArchiveDetail | null };
 
-export default function NewsItemPage({ item, more, detail }: NewsItemProps) {
-  const { language } = useLanguage();
+export default function NewsItemPage({ item, more, detail, edition }: NewsItemProps) {
+  const current=useLanguage().language;
+  const language=item?.matchup ? edition : current;
   const t = copy[language];
-  const text = words(language);
+  const text = item?.matchup ? language : words(language);
   if (!item) {
     return (
       <>
@@ -44,12 +48,23 @@ export default function NewsItemPage({ item, more, detail }: NewsItemProps) {
       </>
     );
   }
+  const path=(l:Language)=>`${l==="en"?"":"/"+l}/news/${item.id}`;
+  const editions=["en","es","ru"] as const;
   const headline = item.headline[text] || item.headline.en;
   const teaser = item.teaser[text] || item.teaser.en;
-  const body = item.body[text] || detail?.body[text] || teaser;
+  const body = item.body[text] || detail?.body[words(language)] || teaser;
   return (
     <>
-      <Seo title={headline} description={teaser} path={`/news/${item.id}`} type="article" />
+      <Seo title={headline} description={teaser} path={path(item.matchup?language:"en")} locale={language} type="article" />
+      {item.matchup && <Head>
+        {editions.map(l=><link key={l} rel="alternate" hrefLang={l} href={SITE_URL+path(l)}/>)}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
+          "@context":"https://schema.org","@type":"NewsArticle",headline,description:teaser,articleBody:body,
+          datePublished:item.publishedAt,inLanguage:text,mainEntityOfPage:SITE_URL+path(language),
+          image:item.image?.url||OG_IMAGE_URL,author:{"@type":"Organization",name:"VotePulse",url:SITE_URL},
+          publisher:{"@type":"Organization",name:"VotePulse"}
+        }).replace(/</g,"\\u003c")}}/>
+      </Head>}
       <article className={styles.article}>
         <Link className={styles.back} href="/news">{t.back}</Link>
         <div className={styles.story}>
@@ -65,10 +80,28 @@ export default function NewsItemPage({ item, more, detail }: NewsItemProps) {
               <time dateTime={item.publishedAt}>{when(item.publishedAt, language)}</time>
             </p>
             {item.topic ? <span className={styles.topic}>{item.topic}</span> : null}
+            {item.matchup && <nav>{editions.map(l=><Link key={l} style={{marginRight:16,fontWeight:language===l?800:400}} href={path(l)}>{l.toUpperCase()}</Link>)}</nav>}
             <h1 lang={text}>{headline}</h1>
+            {item.matchup && <figure style={{margin:"24px 0"}}>
+              {item.matchup.results.map(r=>{
+                const person=RACE_ENTITIES.find(e=>e.name===r.candidate);
+                const color=r.party==="democrat"?"#4285ee":r.party==="republican"?"#e34a55":"#8995aa";
+                const label=r.candidate==="Undecided"?{en:"Undecided",es:"Indecisos",ru:"Не определились"}[language]:r.candidate;
+                return <div key={r.candidate} style={{marginBottom:16}}>
+                  <div style={{display:"flex",gap:10,alignItems:"center"}}>
+                    {r.photo && <a href={r.photo.page} title={r.photo.author}><img src={r.photo.url} width={36} height={36} style={{borderRadius:"50%",objectFit:"cover"}} alt=""/></a>}
+                    {person?<Link href={"/candidates/"+person.slug}>{label}</Link>:label}
+                    <strong style={{marginLeft:"auto"}}>{r.percent.toLocaleString(language)}%</strong>
+                  </div>
+                  <div style={{background:"#8995aa33",marginTop:6,borderRadius:8}}><div style={{width:r.percent+"%",background:color,height:10,borderRadius:8}}/></div>
+                </div>;
+              })}
+              <figcaption>{item.teaser[language]}</figcaption>
+            </figure>}
             <div className={styles.articleBody} lang={text}>
-              {paragraphs(body).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+              {paragraphs(body).map((paragraph, index) => <p style={{whiteSpace:"pre-line"}} key={index}>{paragraph}</p>)}
             </div>
+            {item.matchup && <p className={styles.original}>{[item.matchup.pollId,...item.matchup.previous].map((id,i)=><Link key={id} href={"/polls/"+encodeURIComponent(id)}>{{en:"Poll",es:"Encuesta",ru:"Опрос"}[language]} {i+1} →</Link>)}</p>}
             <p className={styles.original}>
               <a href={detail?.original || item.url} target="_blank" rel="noreferrer">{t.original} · {item.source}</a>
               {detail?.context ? (
@@ -83,15 +116,17 @@ export default function NewsItemPage({ item, more, detail }: NewsItemProps) {
   );
 }
 
-export const getServerSideProps: GetServerSideProps<NewsItemProps> = async ({ params, res }) => {
+export const getServerSideProps: GetServerSideProps<NewsItemProps> = async ({ params, res, query }) => {
   const id = typeof params?.id === "string" ? params.id : "";
   res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
   try {
     const { getPresidentialNews, listPresidentialNews } = await import("../../src/lib/news/store");
     const [item, page] = await Promise.all([getPresidentialNews(id), listPresidentialNews(8)]);
     if (!item) return { notFound: true };
+    const edition=query.edition==="es"||query.edition==="ru"?query.edition:"en";
+    if(edition!=="en" && !item.matchup) return {notFound:true};
     const more = page.items.filter((entry) => entry.id !== item.id).slice(0, 4);
-    return { props: { item, more, detail: archiveDetails[item.id] ?? null } };
+    return { props: { edition, item, more, detail: archiveDetails[item.id] ?? null } };
   } catch {
     return { notFound: true };
   }

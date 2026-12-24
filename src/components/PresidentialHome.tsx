@@ -449,7 +449,7 @@ function HomeNews({
               key={item.id}
               photoLabel={photo}
               prefetch={false}
-              text={text}
+              text={item.matchup ? language : text}
             />
           ))}
         </div>

@@ -16,6 +16,7 @@ const OG_LOCALE: Record<Language, string> = {
 };
 
 type SeoProps = {
+  locale?: Language;
   title: string;
   description: string;
   path: string;
@@ -23,11 +24,12 @@ type SeoProps = {
   type?: "website" | "article";
 };
 
-export function Seo({ title, description, path, noindex = false, type = "website" }: SeoProps) {
-  const { language } = useLanguage();
+export function Seo({ locale, title, description, path, noindex = false, type = "website" }: SeoProps) {
+  const language = locale || undefined;
+  const active = useLanguage().language;
   const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const canonical = absoluteUrl(path);
-  const alternates = (Object.keys(OG_LOCALE) as Language[]).filter((code) => code !== language);
+  const alternates = (Object.keys(OG_LOCALE) as Language[]).filter((code) => code !== (language || active));
 
   return (
     <Head>
@@ -44,7 +46,7 @@ export function Seo({ title, description, path, noindex = false, type = "website
       {noindex ? null : <meta key="og:image:width" property="og:image:width" content={String(OG_IMAGE_WIDTH)} />}
       {noindex ? null : <meta key="og:image:height" property="og:image:height" content={String(OG_IMAGE_HEIGHT)} />}
       {noindex ? null : <meta key="og:image:alt" property="og:image:alt" content={OG_IMAGE_ALT} />}
-      {noindex ? null : <meta key="og:locale" property="og:locale" content={OG_LOCALE[language]} />}
+      {noindex ? null : <meta key="og:locale" property="og:locale" content={OG_LOCALE[language || active]} />}
       {noindex
         ? null
         : alternates.map((code) => (
