@@ -29,6 +29,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   try {
     const preview = await canPreview(req);
     const page = await listPresidentialNews(readLimit(req.query.limit), before, after, preview);
+    // Older native builds use generic image loaders, which Wikimedia rejects.
+    // Keep author and license links intact. Only published card IDs can be fetched.
+    for (const item of page.items) {
+      if (item.image && /^https:\/\/(thumb|upload)\.wikimedia\.org\/wikipedia\/commons\/thumb\//.test(item.image.url)) {
+        item.image.url = "https://votepulse.site/api/news-photo/" + item.id;
+      }
+    }
     res.setHeader("Cache-Control", preview || req.headers["x-votepulse-preview"] ? "private, no-store" : "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
     return res.status(200).json(page);
   } catch {
