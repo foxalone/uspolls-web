@@ -1,4 +1,5 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { canPreview } from "../../src/lib/admin/mobilePreview";
 import { listPresidentialNews } from "../../src/lib/news/store";
 
 const PAGE_SIZE = 10;
@@ -26,8 +27,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
   if (before === null || after === null) return res.status(400).json({ error: "BAD_CURSOR" });
   if (before !== undefined && after !== undefined && after >= before) return res.status(400).json({ error: "BAD_CURSOR" });
   try {
-    const page = await listPresidentialNews(readLimit(req.query.limit), before, after);
-    res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
+    const preview = await canPreview(req);
+    const page = await listPresidentialNews(readLimit(req.query.limit), before, after, preview);
+    res.setHeader("Cache-Control", preview || req.headers["x-votepulse-preview"] ? "private, no-store" : "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
     return res.status(200).json(page);
   } catch {
     return res.status(500).json({ error: "NEWS_UNAVAILABLE" });

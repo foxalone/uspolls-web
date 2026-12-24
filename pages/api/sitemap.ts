@@ -34,7 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     const { listNewsSitemapEntries } = await import("../../src/lib/news/store");
     const news = await listNewsSitemapEntries();
     for (const item of news) {
-      if(item.id.startsWith("matchup-")) for(const lang of ["es","ru"]) {
+      if(item.id.startsWith("matchup-")) for(const lang of ["es"]) {
         entries.push({loc:`${SITE_URL}/${lang}/news/${item.id}`,lastmod:item.lastmod,changefreq:"weekly",priority:"0.6"});
       }
       entries.push({

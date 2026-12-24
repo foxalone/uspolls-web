@@ -90,15 +90,15 @@ function videoUrlOf(value: unknown) {
   return typeof url === "string" && url.startsWith("https://") ? url : null;
 }
 
-function textPair(value: { en?: unknown; es?: unknown; ru?: unknown } | undefined) {
+function textPair(value: { en?: unknown; es?: unknown; ru?: unknown } | undefined, preview: boolean) {
   return {
-    ...(typeof value?.ru === "string" ? {ru:value.ru}:{}),
+    ...(preview && typeof value?.ru === "string" ? {ru:value.ru}:{}),
     en: typeof value?.en === "string" ? value.en : "",
     es: typeof value?.es === "string" ? value.es : "",
   };
 }
 
-function asCard(id: string, data: Record<string, unknown> & { image?: { url?: unknown; author?: unknown; page?: unknown }; headline?: { en?: unknown; es?: unknown; ru?: unknown }; teaser?: { en?: unknown; es?: unknown; ru?: unknown }; body?: { en?: unknown; es?: unknown; ru?: unknown } }): PublicNewsCard | null {
+function asCard(id: string, data: Record<string, unknown> & { image?: { url?: unknown; author?: unknown; page?: unknown }; headline?: { en?: unknown; es?: unknown; ru?: unknown }; teaser?: { en?: unknown; es?: unknown; ru?: unknown }; body?: { en?: unknown; es?: unknown; ru?: unknown } }, preview: boolean): PublicNewsCard | null {
   const image = data.image && typeof data.image.url === "string" ? {
     url: data.image.url,
     author: typeof data.image.author === "string" ? data.image.author : "",
@@ -111,9 +111,9 @@ function asCard(id: string, data: Record<string, unknown> & { image?: { url?: un
     source: typeof data.source === "string" ? data.source : "",
     publishedAt: typeof data.publishedAt === "string" ? data.publishedAt : "",
     ...(data.matchup ? {matchup:data.matchup as NonNullable<PublicNewsCard["matchup"]>} : {}),
-    headline: textPair(data.headline),
-    teaser: textPair(data.teaser),
-    body: textPair(data.body),
+    headline: textPair(data.headline, preview),
+    teaser: textPair(data.teaser, preview),
+    body: textPair(data.body, preview),
     topic: typeof data.topic === "string" ? data.topic : "",
     image,
     video: videoUrl ? { url: videoUrl } : null,
@@ -134,21 +134,21 @@ export async function listNewsSitemapEntries(limit = 2000) {
   });
 }
 
-export async function getPresidentialNews(id: string) {
+export async function getPresidentialNews(id: string, preview = false) {
   if (!/^(?:[a-f0-9]{24}|matchup-[a-z0-9-]{1,160}-[a-f0-9]{8})$/.test(id)) return null;
   const snap = await publishedCollection().doc(id).get();
   if (!snap.exists) return null;
-  return asCard(snap.id, snap.data() as Parameters<typeof asCard>[1]);
+  return asCard(snap.id, snap.data() as Parameters<typeof asCard>[1], preview);
 }
 
-export async function listPresidentialNews(limit: number, before?: number, after?: number): Promise<NewsPage> {
+export async function listPresidentialNews(limit: number, before?: number, after?: number, preview = false): Promise<NewsPage> {
   let query = publishedCollection().orderBy("sortKey", "desc");
   if (after !== undefined) query = query.where("sortKey", ">", after);
   if (before !== undefined) query = query.where("sortKey", "<", before);
   const snap = await query.limit(limit + 1).get();
   const docs = snap.docs.slice(0, limit);
   const items = docs.flatMap((doc) => {
-    const card = asCard(doc.id, doc.data());
+    const card = asCard(doc.id, doc.data(), preview);
     return card ? [card] : [];
   });
   const next = snap.docs.length > limit ? items[items.length - 1]?.sortKey ?? null : null;

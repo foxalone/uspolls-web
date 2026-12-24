@@ -33,11 +33,14 @@ export default function NewsPage({ initial }: { initial: NewsPage }) {
   );
 }
 
-export const getServerSideProps: GetServerSideProps<{ initial: NewsPage }> = async ({ res }) => {
+export const getServerSideProps: GetServerSideProps<{ initial: NewsPage }> = async ({ req, res }) => {
   res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
   try {
     const { listPresidentialNews } = await import("../src/lib/news/store");
-    const initial = await listPresidentialNews(10);
+    const {verifyAdminSession}=await import("../src/lib/admin/session");
+    const preview=Boolean(await verifyAdminSession(req));
+    if (preview) res.setHeader("Cache-Control","private, no-store");
+    const initial = await listPresidentialNews(10,undefined,undefined,preview);
     return { props: { initial } };
   } catch {
     return { props: { initial: EMPTY } };

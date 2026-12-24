@@ -49,13 +49,13 @@ export default function NewsItemPage({ item, more, detail, edition }: NewsItemPr
     );
   }
   const path=(l:Language)=>`${l==="en"?"":"/"+l}/news/${item.id}`;
-  const editions=["en","es","ru"] as const;
+  const editions=["en","es"] as const;
   const headline = item.headline[text] || item.headline.en;
   const teaser = item.teaser[text] || item.teaser.en;
   const body = item.body[text] || detail?.body[words(language)] || teaser;
   return (
     <>
-      <Seo title={headline} description={teaser} path={path(item.matchup?language:"en")} locale={language} type="article" />
+      <Seo title={headline} description={teaser} path={path(item.matchup?language:"en")} locale={language} type="article" noindex={language==="ru"} />
       {item.matchup && <Head>
         {editions.map(l=><link key={l} rel="alternate" hrefLang={l} href={SITE_URL+path(l)}/>)}
         <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
@@ -115,12 +115,16 @@ export default function NewsItemPage({ item, more, detail, edition }: NewsItemPr
   );
 }
 
-export const getServerSideProps: GetServerSideProps<NewsItemProps> = async ({ params, res, query }) => {
+export const getServerSideProps: GetServerSideProps<NewsItemProps> = async ({ params, req, res, query }) => {
   const id = typeof params?.id === "string" ? params.id : "";
   res.setHeader("Cache-Control", "public, max-age=60, s-maxage=120, stale-while-revalidate=300");
   try {
     const { getPresidentialNews, listPresidentialNews } = await import("../../src/lib/news/store");
-    const [item, page] = await Promise.all([getPresidentialNews(id), listPresidentialNews(8)]);
+    const {verifyAdminSession}=await import("../../src/lib/admin/session");
+    const preview=Boolean(await verifyAdminSession(req));
+    if (preview || query.edition==="ru") res.setHeader("Cache-Control","private, no-store");
+    if (query.edition==="ru" && !preview) return {notFound:true};
+    const [item, page] = await Promise.all([getPresidentialNews(id,preview), listPresidentialNews(8,undefined,undefined,preview)]);
     if (!item) return { notFound: true };
     const edition=query.edition==="es"||query.edition==="ru"?query.edition:"en";
     if(edition!=="en" && !item.matchup) return {notFound:true};

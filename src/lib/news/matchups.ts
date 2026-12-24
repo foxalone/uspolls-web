@@ -101,6 +101,6 @@ export async function publishMatchups() {
     await batch.commit();
     published.push(id);
   }
-  if(published.length) await notifyIndexNow(["/news",...published.flatMap(id=>["/news/"+id,"/es/news/"+id,"/ru/news/"+id])]);
+  if(published.length) await notifyIndexNow(["/news",...published.flatMap(id=>["/news/"+id,"/es/news/"+id])]);
   return {published,remaining:pending.length-published.length};
 }

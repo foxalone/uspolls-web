@@ -291,8 +291,8 @@ export function NewsCube({ item, index, text, photoLabel, ageLabel, prefetch = t
         <time dateTime={item.publishedAt}>{ageLabel}</time>
       </span>
       {item.topic ? <span className={styles.topic}>{item.topic}</span> : null}
-      <strong className={styles.headline} lang={text}>{item.headline[text]}</strong>
-      <span className={styles.teaser} lang={text}>{item.teaser[text]}</span>
+      <strong className={styles.headline} lang={text}>{item.headline[text] || item.headline.en}</strong>
+      <span className={styles.teaser} lang={text}>{item.teaser[text] || item.teaser.en}</span>
     </Link>
   );
 }

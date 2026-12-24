@@ -1,9 +1,9 @@
-const CACHE = "votepulse-presidential-v4";
+const CACHE = "votepulse-presidential-v5";
 const PRECACHE = [
   "/",
   "/polls",
   "/calendar",
-  "/news",
+
   "/favicon.svg",
   "/icons/favicon-32.png",
   "/manifest.webmanifest",
@@ -51,7 +51,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) {
     return;
   }
-  if (url.pathname.startsWith("/api/") || url.pathname === "/sw.js") {
+  if (url.pathname.includes("/news/") || url.pathname === "/news" || url.pathname.startsWith("/_next/data/") || url.pathname.startsWith("/admin") || url.pathname.startsWith("/api/") || url.pathname === "/sw.js") {
     return;
   }
 
