@@ -33,8 +33,8 @@ function when(iso: string, language: Language) {
 type NewsItemProps = { edition: Language; item: PublicNewsCard | null; more: PublicNewsCard[]; detail: ArchiveDetail | null };
 
 export default function NewsItemPage({ item, more, detail, edition }: NewsItemProps) {
-  const current=useLanguage().language;
-  const language=item?.matchup ? edition : current;
+  const { language: current, hasPreference } = useLanguage();
+  const language = item?.matchup && !hasPreference ? edition : current;
   const t = copy[language];
   const text = item?.matchup ? language : words(language);
   if (!item) {
@@ -80,7 +80,6 @@ export default function NewsItemPage({ item, more, detail, edition }: NewsItemPr
               <time dateTime={item.publishedAt}>{when(item.publishedAt, language)}</time>
             </p>
             {item.topic ? <span className={styles.topic}>{item.topic}</span> : null}
-            {item.matchup && <nav>{editions.map(l=><Link key={l} style={{marginRight:16,fontWeight:language===l?800:400}} href={path(l)}>{l.toUpperCase()}</Link>)}</nav>}
             <h1 lang={text}>{headline}</h1>
             {item.matchup && <figure style={{margin:"24px 0"}}>
               {item.matchup.results.map(r=>{

@@ -9,6 +9,7 @@ type LanguageContextValue = {
   language: Language;
   setLanguage: (language: Language) => void;
   ruAllowed: boolean;
+  hasPreference: boolean;
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
@@ -71,11 +72,16 @@ function persist(language: Language) {
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
+  const [hasPreference, setHasPreference] = useState(false);
   const [ruAllowed, setRuAllowed] = useState(false);
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(STORAGE_KEY) === "es") setLanguageState("es");
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved === "en" || saved === "es") {
+        setLanguageState(saved);
+        setHasPreference(true);
+      }
     } catch {
       // The language switch still works when storage is unavailable.
     }
@@ -91,7 +97,10 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
         setRuAllowed(allowed);
         if (!allowed) return;
         try {
-          if (localStorage.getItem(STORAGE_KEY) === "ru") setLanguageState("ru");
+          if (localStorage.getItem(STORAGE_KEY) === "ru") {
+            setLanguageState("ru");
+            setHasPreference(true);
+          }
         } catch {
           // Ignore a missing store and keep English.
         }
@@ -111,12 +120,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   const value = useMemo<LanguageContextValue>(() => ({
     language,
     ruAllowed,
+    hasPreference,
     setLanguage: (next) => {
       if (next === "ru" && !ruAllowed) return;
       setLanguageState(next);
+      setHasPreference(true);
       persist(next);
     },
-  }), [language, ruAllowed]);
+  }), [language, ruAllowed, hasPreference]);
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
